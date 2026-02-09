@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 POSTURE PRO - Le Défi de l'Image Professionnelle</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #0f1019;
+  --bg-card: #1a1b2e;
+  --bg-card-hover: #222340;
+  --accent-gold: #f0c040;
+  --accent-coral: #ff6b6b;
+  --accent-mint: #4ecdc4;
+  --accent-purple: #a78bfa;
+  --accent-blue: #60a5fa;
+  --text-main: #e8e6f0;
+  --text-dim: #8b8aa0;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BACKGROUND EFFECTS */
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 30% 20%, rgba(160,123,250,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 80%, rgba(78,205,196,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 50%, rgba(240,192,64,0.04) 0%, transparent 60%);
+  z-index: 0;
+  animation: bgPulse 15s ease-in-out infinite alternate;
+}
+
+@keyframes bgPulse {
+  0% { transform: rotate(0deg) scale(1); }
+  100% { transform: rotate(5deg) scale(1.1); }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+/* HEADER / HUD */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: rgba(26,27,46,0.9);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  margin-bottom: 24px;
+  backdrop-filter: blur(20px);
+}
+
+.hud-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  font-family: 'Space Mono', monospace;
+}
+
+.hud-value {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.lives { display: flex; gap: 4px; }
+.life { font-size: 20px; transition: all 0.3s; }
+.life.lost { opacity: 0.2; transform: scale(0.7); filter: grayscale(1); }
+
+.score-value { color: var(--accent-gold); }
+.level-value { color: var(--accent-mint); }
+
+.progress-bar {
+  width: 120px;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-mint), var(--accent-purple));
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+/* SPLASH SCREEN */
+.screen {
+  display: none;
+  animation: fadeIn 0.5s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.splash {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.splash-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+.splash h1 {
+  font-size: 52px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-coral), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.splash .subtitle {
+  font-size: 18px;
+  color: var(--accent-mint);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 30px;
+}
+
+.splash .description {
+  font-size: 16px;
+  color: var(--text-dim);
+  max-width: 550px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+
+.levels-preview {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 40px;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.level-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 16px 10px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.level-card:hover {
+  border-color: var(--accent-purple);
+  transform: translateY(-4px);
+}
+
+.level-card .lc-icon { font-size: 28px; margin-bottom: 8px; }
+.level-card .lc-num {
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.level-card .lc-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 48px;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  color: var(--bg-dark);
+  background: linear-gradient(135deg, var(--accent-gold), #f0a040);
+  border: none;
+  border-radius: 60px;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.btn-start:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 40px rgba(240,192,64,0.3);
+}
+
+/* LEVEL INTRO */
+.level-intro {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.level-intro .level-number {
+  font-size: 14px;
+  font-family: 'Space Mono', monospace;
+  color: var(--accent-mint);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.level-intro h2 {
+  font-size: 42px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.level-intro .level-desc {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.level-intro .level-rules {
+  display: inline-block;
+  background: rgba(167,139,250,0.1);
+  border: 1px solid rgba(167,139,250,0.2);
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-size: 14px;
+  color: var(--accent-purple);
+  margin-bottom: 30px;
+}
+
+.btn-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 40px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  color: var(--bg-dark);
+  background: var(--accent-mint);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-go:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 30px rgba(78,205,196,0.3);
+}
+
+/* QUESTION AREA */
+.question-area {
+  padding: 20px 0;
+}
+
+.q-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.q-counter {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.q-timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  color: var(--accent-coral);
+}
+
+.timer-bar {
+  width: 100px;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  background: var(--accent-coral);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+
+.scenario-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.scenario-context {
+  font-size: 13px;
+  color: var(--accent-purple);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.scenario-text {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text-main);
+}
+
+.scenario-emoji {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+/* OPTIONS */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 22px;
+  background: var(--bg-card);
+  border: 2px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: left;
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-main);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.option-btn:hover:not(.disabled) {
+  border-color: var(--accent-purple);
+  background: var(--bg-card-hover);
+  transform: translateX(6px);
+}
+
+.option-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  font-weight: 700;
+  font-size: 14px;
+  font-family: 'Space Mono', monospace;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.option-btn.correct {
+  border-color: var(--success) !important;
+  background: rgba(34,197,94,0.1) !important;
+}
+
+.option-btn.correct .option-letter {
+  background: var(--success);
+  color: white;
+}
+
+.option-btn.wrong {
+  border-color: var(--danger) !important;
+  background: rgba(239,68,68,0.1) !important;
+}
+
+.option-btn.wrong .option-letter {
+  background: var(--danger);
+  color: white;
+}
+
+.option-btn.disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* FEEDBACK */
+.feedback-box {
+  margin-top: 20px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  animation: slideUp 0.3s ease;
+  display: none;
+}
+
+.feedback-box.show { display: block; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.feedback-box.correct-fb {
+  background: rgba(34,197,94,0.08);
+  border: 1px solid rgba(34,197,94,0.2);
+  color: #86efac;
+}
+
+.feedback-box.wrong-fb {
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.2);
+  color: #fca5a5;
+}
+
+.feedback-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.btn-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 32px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  color: var(--bg-dark);
+  background: var(--accent-gold);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-next:hover {
+  transform: scale(1.05);
+}
+
+/* DRAG & DROP LEVEL */
+.drag-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.drag-instruction {
+  text-align: center;
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.drag-zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.drag-zone {
+  min-height: 180px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 2px dashed rgba(255,255,255,0.1);
+  transition: all 0.3s;
+}
+
+.drag-zone.pro {
+  background: rgba(34,197,94,0.05);
+  border-color: rgba(34,197,94,0.2);
+}
+
+.drag-zone.nonpro {
+  background: rgba(239,68,68,0.05);
+  border-color: rgba(239,68,68,0.2);
+}
+
+.drag-zone-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.drag-zone.pro .drag-zone-title { color: var(--success); }
+.drag-zone.nonpro .drag-zone-title { color: var(--danger); }
+
+.drag-zone.over {
+  border-style: solid;
+  transform: scale(1.02);
+}
+
+.drag-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.drag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  cursor: grab;
+  font-size: 14px;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.drag-item:active { cursor: grabbing; }
+.drag-item:hover { border-color: var(--accent-purple); transform: scale(1.05); }
+
+.drag-item.placed {
+  opacity: 0.9;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+.drag-item.placed-correct { border-color: var(--success); background: rgba(34,197,94,0.1); }
+.drag-item.placed-wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); }
+
+.btn-validate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 36px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  color: var(--bg-dark);
+  background: var(--accent-purple);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin: 20px auto 0;
+  display: block;
+  text-align: center;
+}
+
+.btn-validate:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(167,139,250,0.3); }
+
+/* SCENARIO CARDS */
+.scenario-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.scenario-card .character {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.character-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: rgba(167,139,250,0.15);
+}
+
+.character-name {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.character-role {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* SLIDER / RATING */
+.rating-group {
+  margin-bottom: 20px;
+}
+
+.rating-label {
+  font-size: 14px;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.rating-options {
+  display: flex;
+  gap: 8px;
+}
+
+.rating-btn {
+  flex: 1;
+  padding: 10px;
+  background: var(--bg-card);
+  border: 2px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.rating-btn:hover { border-color: var(--accent-purple); }
+.rating-btn.selected { border-color: var(--accent-gold); background: rgba(240,192,64,0.1); color: var(--accent-gold); }
+
+/* RESULTS SCREEN */
+.results {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.results-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+}
+
+.results h2 {
+  font-size: 38px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.results .results-subtitle {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 30px;
+}
+
+.score-circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent-gold) var(--score-pct), rgba(255,255,255,0.06) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 30px;
+  position: relative;
+}
+
+.score-circle-inner {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: var(--bg-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-circle-value {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--accent-gold);
+}
+
+.score-circle-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-family: 'Space Mono', monospace;
+}
+
+.results-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 30px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.stat-box .stat-val {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.stat-box .stat-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.badge-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: rgba(240,192,64,0.1);
+  border: 1px solid rgba(240,192,64,0.2);
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.tips-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: left;
+  margin-bottom: 30px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tips-box h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--accent-mint);
+}
+
+.tip-item {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.btn-restart {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 44px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  color: var(--bg-dark);
+  background: linear-gradient(135deg, var(--accent-mint), var(--accent-blue));
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-restart:hover { transform: scale(1.05); }
+
+/* GAME OVER */
+.gameover-screen {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  z-index: 999;
+  transition: transform 0.4s ease;
+  pointer-events: none;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--success); color: white; }
+.toast.error { background: var(--danger); color: white; }
+.toast.info { background: var(--accent-purple); color: white; }
+
+/* SHAKE ANIMATION */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.shake { animation: shake 0.4s ease; }
+
+@media (max-width: 640px) {
+  .splash h1 { font-size: 32px; }
+  .levels-preview { grid-template-columns: repeat(3, 1fr); }
+  .drag-zones { grid-template-columns: 1fr; }
+  .results-stats { grid-template-columns: 1fr; }
+  .hud { flex-wrap: wrap; gap: 12px; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="container">
+  <!-- HUD -->
+  <div class="hud" id="hud" style="display:none;">
+    <div class="hud-section">
+      <div>
+        <div class="hud-label">Vies</div>
+        <div class="lives" id="lives"></div>
+      </div>
+    </div>
+    <div class="hud-section">
+      <div>
+        <div class="hud-label">Niveau</div>
+        <div class="hud-value level-value" id="hudLevel">1/5</div>
+      </div>
+    </div>
+    <div class="hud-section">
+      <div>
+        <div class="hud-label">Progression</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="hud-section">
+      <div>
+        <div class="hud-label">Score</div>
+        <div class="hud-value score-value" id="hudScore">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPLASH -->
+  <div class="screen active" id="splashScreen">
+    <div class="splash">
+      <div class="splash-icon">👔</div>
+      <h1>POSTURE PRO</h1>
+      <div class="subtitle">Le Défi de l'Image Professionnelle</div>
+      <div class="description">
+        Êtes-vous prêt·e à maîtriser les codes de la posture professionnelle en entreprise ?
+        5 niveaux, 3 vies, des pièges… Saurez-vous décrocher le titre de <strong style="color:var(--accent-gold)">PRO Certifié·e</strong> ?
+      </div>
+      <div class="levels-preview">
+        <div class="level-card">
+          <div class="lc-icon">👗</div>
+          <div class="lc-num">NIVEAU 1</div>
+          <div class="lc-name">Dress Code</div>
+        </div>
+        <div class="level-card">
+          <div class="lc-icon">🧍</div>
+          <div class="lc-num">NIVEAU 2</div>
+          <div class="lc-name">Body Language</div>
+        </div>
+        <div class="level-card">
+          <div class="lc-icon">🗣️</div>
+          <div class="lc-num">NIVEAU 3</div>
+          <div class="lc-name">Voix & Parole</div>
+        </div>
+        <div class="level-card">
+          <div class="lc-icon">🤝</div>
+          <div class="lc-num">NIVEAU 4</div>
+          <div class="lc-name">Savoir-être</div>
+        </div>
+        <div class="level-card">
+          <div class="lc-icon">🎭</div>
+          <div class="lc-num">NIVEAU 5</div>
+          <div class="lc-name">Le Grand Scénario</div>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startGame()">Relever le Défi ⚡</button>
+    </div>
+  </div>
+
+  <!-- LEVEL INTRO -->
+  <div class="screen" id="levelIntroScreen">
+    <div class="level-intro">
+      <div class="level-number" id="levelIntroNum">NIVEAU 1</div>
+      <h2 id="levelIntroTitle">Dress Code Décrypté</h2>
+      <div class="level-desc" id="levelIntroDesc"></div>
+      <div class="level-rules" id="levelIntroRules"></div>
+      <br><br>
+      <button class="btn-go" onclick="startLevel()">C'est parti ! 🚀</button>
+    </div>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div class="screen" id="questionScreen">
+    <div class="question-area" id="questionArea"></div>
+  </div>
+
+  <!-- DRAG SCREEN -->
+  <div class="screen" id="dragScreen">
+    <div class="drag-container" id="dragArea"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="resultsScreen">
+    <div class="results" id="resultsArea"></div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="screen" id="gameOverScreen">
+    <div class="gameover-screen">
+      <div class="splash-icon">💼</div>
+      <h1 style="font-size:36px;margin-bottom:16px;background:linear-gradient(135deg,var(--accent-coral),var(--accent-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Game Over !</h1>
+      <p style="color:var(--text-dim);font-size:16px;margin-bottom:8px;">Vous avez perdu toutes vos vies.</p>
+      <p style="color:var(--text-dim);font-size:14px;margin-bottom:6px;" id="goScoreText"></p>
+      <p style="color:var(--text-dim);font-size:14px;margin-bottom:30px;" id="goLevelText"></p>
+      <p style="color:var(--accent-mint);font-size:15px;margin-bottom:30px;">💡 La posture professionnelle, ça se travaille ! Retentez votre chance.</p>
+      <button class="btn-restart" onclick="resetGame()">Recommencer 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== GAME STATE ====================
+let state = {
+  lives: 3,
+  score: 0,
+  currentLevel: 0,
+  currentQuestion: 0,
+  totalCorrect: 0,
+  totalQuestions: 0,
+  levelScores: [],
+  bonuses: []
+};
+
+// ==================== GAME DATA ====================
+const LEVELS = [
+  {
+    id: 1,
+    title: "👗 Dress Code Décrypté",
+    shortTitle: "Dress Code",
+    desc: "Identifiez les tenues adaptées selon le contexte professionnel. Attention aux pièges !",
+    rules: "⏱️ Pas de chrono — mais chaque erreur coûte 1 vie !",
+    type: "mcq",
+    questions: [
+      {
+        context: "Entretien d'embauche — Cabinet comptable",
+        emoji: "🏢",
+        text: "Vous passez un entretien dans un cabinet comptable réputé. Quelle tenue est la plus adaptée ?",
+        options: [
+          "Costume/tailleur classique, couleurs sobres, chaussures de ville cirées",
+          "Jean slim noir, chemise blanche et baskets blanches propres",
+          "Costume avec cravate fantaisie très colorée pour « montrer sa personnalité »",
+          "Tailleur impeccable mais avec un parfum très prononcé pour marquer les esprits"
+        ],
+        correct: 0,
+        feedback: "✅ Dans un cabinet comptable, l'image est classique et sobre. Le costume/tailleur neutre est le choix sûr. Attention : le parfum trop fort et les accessoires excentriques sont souvent mal perçus, même avec une belle tenue !",
+        trap: "Les options B, C et D semblent « presque correctes » mais contiennent chacune un faux pas."
+      },
+      {
+        context: "Journée de travail — Start-up tech",
+        emoji: "💻",
+        text: "Premier jour dans une start-up tech au dress code « casual ». Que portez-vous ?",
+        options: [
+          "Short, tongs et t-shirt à message humoristique",
+          "Jean propre, t-shirt uni ou polo, sneakers soignées",
+          "Costume trois pièces pour faire bonne impression le premier jour",
+          "Jogging et sweat à capuche — c'est une start-up après tout !"
+        ],
+        correct: 1,
+        feedback: "✅ « Casual » ne veut pas dire « négligé ». Le premier jour, mieux vaut être légèrement plus habillé que l'équipe. Un jean propre avec un haut soigné est le juste milieu parfait.",
+        trap: "Le piège : confondre « décontracté » avec « négligé » ou surcompenser avec un costume."
+      },
+      {
+        context: "Rendez-vous client — Agence immobilière",
+        emoji: "🏠",
+        text: "Vous accueillez un client important en agence immobilière. Un détail vestimentaire pose problème — lequel ?",
+        options: [
+          "Des chaussures légèrement usées mais bien cirées",
+          "Une chemise dont le col est légèrement froissé",
+          "Des ongles soignés mais sans vernis",
+          "Une montre classique et discrète"
+        ],
+        correct: 1,
+        feedback: "✅ Le col froissé saute aux yeux lors d'un face-à-face. C'est un signe de négligence qui nuit à la crédibilité. Les chaussures bien entretenues, même si usées, montrent du soin. L'attention aux détails est primordiale !",
+        trap: "La question inverse le mécanisme : on cherche le PROBLÈME, pas la bonne pratique."
+      },
+      {
+        context: "Casual Friday — Banque régionale",
+        emoji: "🏦",
+        text: "C'est « Casual Friday » dans votre banque. Quel est le bon réflexe ?",
+        options: [
+          "Venir en jean et baskets comme au week-end",
+          "Garder votre tenue habituelle, le casual Friday est un piège",
+          "Troquer le costume pour un chino + chemise, mais garder un look soigné",
+          "Demander au manager exactement quoi porter pour ne pas se tromper"
+        ],
+        correct: 2,
+        feedback: "✅ Le Casual Friday allège le dress code SANS l'abandonner. On descend d'un cran : du costume au chino/chemise. Garder exactement la même tenue ignore la culture d'entreprise ; venir en jean est souvent trop décontracté en banque."
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "🧍 Body Language Expert",
+    shortTitle: "Body Language",
+    desc: "Décryptez le langage corporel et identifiez les postures à adopter… et celles à fuir.",
+    rules: "🎯 Trouvez la bonne ET expliquez pourquoi — double défi !",
+    type: "mcq",
+    questions: [
+      {
+        context: "Réunion d'équipe — Présentation de projet",
+        emoji: "📊",
+        text: "Pendant la présentation d'un collègue, quelle posture montre que vous êtes engagé·e et professionnel·le ?",
+        options: [
+          "Bras croisés, regard fixe sur le présentateur sans bouger",
+          "Penché en arrière, stylo qui tapote la table, regard vers le téléphone de temps en temps",
+          "Légèrement penché en avant, contact visuel régulier, hochements de tête ponctuels",
+          "Debout au fond de la salle, adossé au mur, bras le long du corps"
+        ],
+        correct: 2,
+        feedback: "✅ Se pencher légèrement en avant signale l'intérêt. Le contact visuel + hochements montre l'écoute active. Attention : bras croisés = fermeture (même si vous êtes attentif !), et toucher son téléphone est LE signal de désintérêt n°1."
+      },
+      {
+        context: "Entretien — Salle d'attente",
+        emoji: "⏳",
+        text: "Vous attendez dans le hall pour votre entretien. Le recruteur arrive. Que faites-vous ?",
+        options: [
+          "Rester assis et attendre qu'il vous invite à vous lever",
+          "Se lever immédiatement, sourire, tendre la main avec un contact visuel direct",
+          "Se lever rapidement, baisser le regard par respect et attendre qu'il parle en premier",
+          "Se lever, sourire largement, et lancer une blague pour détendre l'atmosphère"
+        ],
+        correct: 1,
+        feedback: "✅ Se lever = respect. Sourire + regard direct = confiance. Poignée de main ferme = assurance. Le timing est crucial : agir IMMÉDIATEMENT montre votre réactivité. Baisser le regard traduit de l'insécurité, pas du respect."
+      },
+      {
+        context: "Conversation avec un client mécontent",
+        emoji: "😤",
+        text: "Un client est agacé et hausse le ton. Quelle posture corporelle adopter ?",
+        options: [
+          "Croiser les bras et maintenir un visage neutre pour ne pas montrer d'émotion",
+          "Se rapprocher physiquement pour montrer son implication",
+          "Garder les mains visibles et ouvertes, posture stable, léger hochement pour montrer l'écoute",
+          "Reculer d'un pas, regard fuyant pour ne pas aggraver la tension"
+        ],
+        correct: 2,
+        feedback: "✅ Mains ouvertes = pas de menace. Posture stable = calme et contrôle. Hochement = « je vous entends ». Se rapprocher d'une personne agitée envahit son espace et aggrave la tension. Fuir le regard suggère la culpabilité."
+      },
+      {
+        context: "Poignée de main — Networking",
+        emoji: "🤝",
+        text: "Lors d'un événement professionnel, laquelle de ces poignées de main envoie le BON message ?",
+        options: [
+          "Main molle et brève — signe de modestie et de discrétion",
+          "Très ferme avec l'autre main par-dessus — pour montrer la dominance",
+          "Ferme mais pas écrasante, 2-3 secondes, contact visuel + sourire",
+          "Longue et chaleureuse, avec tape sur l'épaule, comme entre amis"
+        ],
+        correct: 2,
+        feedback: "✅ La poignée de main idéale : ferme (pas broyeuse), brève (2-3 secondes), accompagnée d'un regard direct et d'un sourire. La main molle = manque de confiance. La « double poignée » est perçue comme dominante ou intrusive en contexte professionnel."
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "🗣️ Voix & Communication",
+    shortTitle: "Voix & Parole",
+    desc: "Maîtrisez le timbre, le débit et les formulations professionnelles.",
+    rules: "🎤 Choisissez la meilleure façon de dire les choses !",
+    type: "mcq",
+    questions: [
+      {
+        context: "Appel téléphonique — Premier contact client",
+        emoji: "📞",
+        text: "Vous décrochez le téléphone pour un premier contact client. Quelle formulation est la plus professionnelle ?",
+        options: [
+          "« Allô ? Oui, c'est qui ? »",
+          "« Bonjour, société [X], [prénom nom] à votre écoute, en quoi puis-je vous aider ? »",
+          "« Bonjour, que puis-je faire pour vous ? »",
+          "« Bienvenue chez [X] ! Comment allez-vous aujourd'hui ? »"
+        ],
+        correct: 1,
+        feedback: "✅ La formule complète identifie : l'entreprise, l'interlocuteur, et la disponibilité. C'est la norme professionnelle. « Allô » est trop informel. Les options C et D oublient de s'identifier — le client ne sait pas à qui il parle !"
+      },
+      {
+        context: "Réunion — Désaccord avec un supérieur",
+        emoji: "⚡",
+        text: "Votre manager propose une idée que vous trouvez risquée. Comment exprimez-vous votre désaccord ?",
+        options: [
+          "« Je ne suis pas d'accord, ça ne marchera pas. »",
+          "« C'est une approche intéressante. Je me permets de soulever un point : avez-vous envisagé le risque de… ? »",
+          "Vous ne dites rien pour éviter le conflit, vous verrez après.",
+          "« Avec tout le respect que je vous dois, cette idée me semble vouée à l'échec. »"
+        ],
+        correct: 1,
+        feedback: "✅ La technique du « oui, et… » ou « c'est intéressant, mais… » permet de valoriser l'interlocuteur tout en apportant votre point de vue. Dire directement « non » ferme la discussion. Se taire, c'est abandonner sa responsabilité professionnelle. L'option D est passive-agressive malgré la formule de politesse."
+      },
+      {
+        context: "Présentation orale — Devant l'équipe",
+        emoji: "🎙️",
+        text: "Pendant votre présentation, vous perdez le fil. Quel est le MEILLEUR réflexe ?",
+        options: [
+          "Dire « Euh… pardon… j'ai perdu le fil, désolé » en rougissant",
+          "Enchaîner rapidement sur n'importe quoi pour que personne ne remarque",
+          "Marquer une pause, respirer, sourire et dire « Je reviens au point essentiel… »",
+          "Faire une blague pour détourner l'attention puis reprendre"
+        ],
+        correct: 2,
+        feedback: "✅ La PAUSE est votre alliée ! Silence + respiration + reprise maîtrisée = autorité. S'excuser excessivement attire l'attention sur l'erreur. Improviser crée de la confusion. L'humour peut fonctionner mais c'est risqué et non fiable."
+      },
+      {
+        context: "Voix & timbre — Au téléphone",
+        emoji: "🔊",
+        text: "Quel conseil sur le timbre de voix est FAUX ?",
+        options: [
+          "Sourire en parlant au téléphone améliore la perception de votre voix",
+          "Parler vite montre que vous êtes compétent et efficace",
+          "Varier le ton évite la monotonie et maintient l'attention",
+          "Articuler clairement est encore plus important au téléphone qu'en face-à-face"
+        ],
+        correct: 1,
+        feedback: "✅ FAUX : parler vite = stress et manque de clarté, PAS compétence. Un débit posé (environ 150 mots/min) inspire confiance. Le sourire au téléphone est VRAI — il modifie physiquement les résonances vocales. La variation de ton et l'articulation sont essentielles."
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "🤝 Savoir-être en Situation",
+    shortTitle: "Savoir-être",
+    desc: "Classez les comportements professionnels et non professionnels dans les bonnes catégories !",
+    rules: "🔀 Glissez-déposez chaque comportement dans la bonne zone. 10 points par bon placement !",
+    type: "drag",
+    items: [
+      { text: "☕ Prendre un café pendant un appel client", pro: false },
+      { text: "📱 Mettre son téléphone en silencieux en réunion", pro: true },
+      { text: "🕐 Arriver 5 min en avance à un rendez-vous", pro: true },
+      { text: "💬 Couper la parole pour gagner du temps", pro: false },
+      { text: "📧 Répondre à ses mails pendant une présentation", pro: false },
+      { text: "🙏 Remercier son interlocuteur à la fin d'un échange", pro: true },
+      { text: "🎧 Garder ses écouteurs autour du cou en open-space", pro: false },
+      { text: "📝 Prendre des notes en réunion", pro: true },
+      { text: "😤 Soupirer bruyamment quand on n'est pas d'accord", pro: false },
+      { text: "👀 Maintenir un contact visuel adapté (pas fixe)", pro: true },
+      { text: "🍔 Manger à son bureau pendant une visioconférence", pro: false },
+      { text: "💪 Adapter sa posture selon le contexte (formel/informel)", pro: true }
+    ]
+  },
+  {
+    id: 5,
+    title: "🎭 Le Grand Scénario",
+    shortTitle: "Le Grand Scénario",
+    desc: "Situation complète : un entretien professionnel de A à Z. Faites les bons choix à chaque étape !",
+    rules: "🏆 Scénario immersif — chaque choix compte pour votre score final !",
+    type: "mcq",
+    questions: [
+      {
+        context: "🎬 SCÈNE 1 — La préparation",
+        emoji: "🏠",
+        text: "Demain matin, vous avez un entretien pour un poste d'assistant·e de gestion dans une PME familiale. Quelle est votre priorité la veille au soir ?",
+        options: [
+          "Choisir sa tenue, préparer ses documents et vérifier l'itinéraire",
+          "Relire son CV une dernière fois et se coucher tôt",
+          "Regarder le site web de l'entreprise et préparer 3 questions à poser",
+          "Toutes ces réponses — mais dans le bon ordre : recherche entreprise → tenue → documents → itinéraire → coucher tôt"
+        ],
+        correct: 3,
+        feedback: "✅ La préparation complète ET organisée fait la différence. Les réponses A, B et C sont toutes bonnes… mais incomplètes. Un·e professionnel·le anticipe TOUS les aspects."
+      },
+      {
+        context: "🎬 SCÈNE 2 — L'arrivée",
+        emoji: "🚪",
+        text: "Vous arrivez avec 15 min d'avance. L'accueil est occupé et personne ne vous a remarqué. Que faites-vous ?",
+        options: [
+          "Vous restez debout en silence, attendant qu'on vous remarque",
+          "Vous vous signalez poliment : « Bonjour, j'ai rendez-vous avec M./Mme X à 10h »",
+          "Vous vous asseyez directement dans la salle d'attente",
+          "Vous sortez votre téléphone pour patienter en scrollant"
+        ],
+        correct: 1,
+        feedback: "✅ Se signaler montre de l'assurance sans arrogance. Attendre passivement peut donner l'impression d'un manque d'initiative. Sortir le téléphone dès l'arrivée donne une mauvaise première impression — on vous observe peut-être déjà !"
+      },
+      {
+        context: "🎬 SCÈNE 3 — Le face-à-face",
+        emoji: "🪑",
+        text: "Le recruteur vous fait entrer dans son bureau. Vous vous asseyez. Quelle est la posture idéale ?",
+        options: [
+          "Dos droit, mains posées sur les cuisses, regard vers le recruteur",
+          "Dos droit, avant-bras posés naturellement sur la table/accoudoirs, légèrement penché·e en avant",
+          "Détendu·e, jambe croisée, coude sur l'accoudoir, posture relax pour montrer son aisance",
+          "Très droit, mains croisées devant soi, immobile pour paraître concentré·e"
+        ],
+        correct: 1,
+        feedback: "✅ La posture B combine professionnalisme et engagement : dos droit + inclinaison légère = intérêt actif. Trop rigide = nervosité. Trop relax = désinvolture. Les mains sur les cuisses limitent la gestuelle naturelle."
+      },
+      {
+        context: "🎬 SCÈNE 4 — La question piège",
+        emoji: "😬",
+        text: "Le recruteur demande : « Quel est votre plus grand défaut ? » Quelle réponse montre la meilleure posture professionnelle ?",
+        options: [
+          "« Je suis perfectionniste » — classique et passe-partout",
+          "« Je n'ai pas vraiment de défaut en contexte professionnel »",
+          "« J'avais tendance à vouloir tout gérer seul·e, mais j'ai appris à mieux déléguer en travaillant en équipe sur [exemple concret] »",
+          "« Je suis parfois en retard, mais je me soigne ! » avec un sourire"
+        ],
+        correct: 2,
+        feedback: "✅ Un vrai défaut + une action corrective + un exemple concret = maturité professionnelle. « Perfectionniste » est trop cliché (les recruteurs le savent). Nier ses défauts manque de lucidité. Avouer les retards sans filtre est risqué !"
+      },
+      {
+        context: "🎬 SCÈNE 5 — La conclusion",
+        emoji: "🚶",
+        text: "L'entretien se termine. Le recruteur vous raccompagne. Quel est le geste final parfait ?",
+        options: [
+          "Serrer la main, dire merci et partir rapidement",
+          "Serrer la main fermement, remercier pour le temps accordé, confirmer sa motivation et demander la suite du processus",
+          "Serrer la main et demander « Alors, vous pensez que j'ai le poste ? »",
+          "Sourire, hocher la tête et dire « J'attends votre retour, bonne journée ! »"
+        ],
+        correct: 1,
+        feedback: "✅ La sortie parfaite : poignée de main ferme + remerciement sincère + motivation confirmée + question sur le processus. Cela montre professionnalisme ET intérêt concret pour le poste. Partir vite = désintérêt. Demander directement le résultat = impatience."
+      }
+    ]
+  }
+];
+
+// ==================== UI HELPERS ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function updateHUD() {
+  document.getElementById('hudScore').textContent = state.score;
+  document.getElementById('hudLevel').textContent = `${state.currentLevel + 1}/5`;
+  
+  const totalQ = LEVELS.reduce((sum, l) => sum + (l.type === 'drag' ? 1 : l.questions.length), 0);
+  let doneQ = 0;
+  for (let i = 0; i < state.currentLevel; i++) {
+    doneQ += LEVELS[i].type === 'drag' ? 1 : LEVELS[i].questions.length;
+  }
+  doneQ += state.currentQuestion;
+  document.getElementById('progressFill').style.width = `${(doneQ / totalQ) * 100}%`;
+  
+  const livesEl = document.getElementById('lives');
+  livesEl.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const span = document.createElement('span');
+    span.className = `life ${i >= state.lives ? 'lost' : ''}`;
+    span.textContent = '❤️';
+    livesEl.appendChild(span);
+  }
+}
+
+// ==================== GAME FLOW ====================
+function startGame() {
+  state = { lives: 3, score: 0, currentLevel: 0, currentQuestion: 0, totalCorrect: 0, totalQuestions: 0, levelScores: [], bonuses: [] };
+  document.getElementById('hud').style.display = 'flex';
+  updateHUD();
+  showLevelIntro();
+}
+
+function resetGame() {
+  document.getElementById('hud').style.display = 'none';
+  showScreen('splashScreen');
+}
+
+function showLevelIntro() {
+  const level = LEVELS[state.currentLevel];
+  document.getElementById('levelIntroNum').textContent = `NIVEAU ${level.id}`;
+  document.getElementById('levelIntroTitle').textContent = level.title;
+  document.getElementById('levelIntroDesc').textContent = level.desc;
+  document.getElementById('levelIntroRules').textContent = level.rules;
+  showScreen('levelIntroScreen');
+}
+
+function startLevel() {
+  const level = LEVELS[state.currentLevel];
+  state.currentQuestion = 0;
+  if (level.type === 'drag') {
+    renderDragLevel(level);
+  } else {
+    renderQuestion(level);
+  }
+}
+
+// ==================== MCQ RENDERING ====================
+function renderQuestion(level) {
+  const q = level.questions[state.currentQuestion];
+  const area = document.getElementById('questionArea');
+  const letters = ['A', 'B', 'C', 'D'];
+  
+  area.innerHTML = `
+    <div class="q-header">
+      <span class="q-counter">Question ${state.currentQuestion + 1}/${level.questions.length}</span>
+      <span class="q-counter" style="color:var(--accent-purple)">Niveau ${level.id} — ${level.shortTitle}</span>
+    </div>
+    <div class="scenario-box">
+      <div class="scenario-context">${q.context}</div>
+      <div class="scenario-emoji">${q.emoji}</div>
+      <div class="scenario-text">${q.text}</div>
+    </div>
+    <div class="options">
+      ${q.options.map((opt, i) => `
+        <button class="option-btn" onclick="selectAnswer(${i}, ${q.correct})" id="opt${i}">
+          <span class="option-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="feedback-box" id="feedback"></div>
+  `;
+  showScreen('questionScreen');
+  updateHUD();
+}
+
+function selectAnswer(selected, correct) {
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.classList.add('disabled'));
+  
+  const fb = document.getElementById('feedback');
+  const q = LEVELS[state.currentLevel].questions[state.currentQuestion];
+  state.totalQuestions++;
+  
+  if (selected === correct) {
+    document.getElementById(`opt${selected}`).classList.add('correct');
+    state.score += 20;
+    state.totalCorrect++;
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = `
+      <div class="feedback-title">✅ Bravo ! +20 points</div>
+      <div>${q.feedback}</div>
+      <button class="btn-next" onclick="nextQuestion()">Suivant →</button>
+    `;
+    showToast('+20 points !', 'success');
+  } else {
+    document.getElementById(`opt${selected}`).classList.add('wrong');
+    document.getElementById(`opt${correct}`).classList.add('correct');
+    state.lives--;
+    fb.className = 'feedback-box wrong-fb show';
+    fb.innerHTML = `
+      <div class="feedback-title">❌ Mauvaise réponse — Vous perdez 1 vie !</div>
+      <div>${q.feedback}</div>
+      ${q.trap ? `<div style="margin-top:8px;color:var(--accent-gold);">🪤 Le piège : ${q.trap}</div>` : ''}
+      <button class="btn-next" onclick="nextQuestion()">Suivant →</button>
+    `;
+    showToast('−1 vie !', 'error');
+    document.getElementById('questionArea').classList.add('shake');
+    setTimeout(() => document.getElementById('questionArea').classList.remove('shake'), 500);
+  }
+  
+  updateHUD();
+  
+  if (state.lives <= 0) {
+    setTimeout(gameOver, 1500);
+  }
+}
+
+function nextQuestion() {
+  if (state.lives <= 0) return gameOver();
+  
+  const level = LEVELS[state.currentLevel];
+  state.currentQuestion++;
+  
+  if (state.currentQuestion >= level.questions.length) {
+    state.currentLevel++;
+    if (state.currentLevel >= LEVELS.length) {
+      showResults();
+    } else {
+      showLevelIntro();
+    }
+  } else {
+    renderQuestion(level);
+  }
+}
+
+// ==================== DRAG & DROP ====================
+function renderDragLevel(level) {
+  const area = document.getElementById('dragArea');
+  let shuffled = [...level.items].sort(() => Math.random() - 0.5);
+  
+  area.innerHTML = `
+    <div class="scenario-box">
+      <div class="scenario-context">NIVEAU ${level.id} — ${level.shortTitle}</div>
+      <div class="scenario-text">Classez chaque comportement dans la bonne catégorie :<br><strong style="color:var(--success)">✅ Professionnel</strong> ou <strong style="color:var(--danger)">❌ Non professionnel</strong></div>
+    </div>
+    <div class="drag-instruction">👆 Cliquez sur un comportement puis cliquez sur la zone correspondante</div>
+    <div class="drag-items" id="dragItems">
+      ${shuffled.map((item, i) => `
+        <div class="drag-item" data-index="${i}" data-pro="${item.pro}" onclick="selectDragItem(this)">
+          ${item.text}
+        </div>
+      `).join('')}
+    </div>
+    <div class="drag-zones">
+      <div class="drag-zone pro" onclick="dropInZone(this, true)" id="zonePro">
+        <div class="drag-zone-title">✅ Professionnel</div>
+        <div class="zone-items" id="zoneProItems"></div>
+      </div>
+      <div class="drag-zone nonpro" onclick="dropInZone(this, false)" id="zoneNonpro">
+        <div class="drag-zone-title">❌ Non professionnel</div>
+        <div class="zone-items" id="zoneNonproItems"></div>
+      </div>
+    </div>
+    <button class="btn-validate" onclick="validateDrag()" id="validateDragBtn">Valider mon classement ✓</button>
+    <div class="feedback-box" id="dragFeedback"></div>
+  `;
+  
+  showScreen('dragScreen');
+  updateHUD();
+}
+
+let selectedDragItem = null;
+
+function selectDragItem(el) {
+  if (el.classList.contains('placed')) return;
+  document.querySelectorAll('.drag-item').forEach(d => d.style.outline = 'none');
+  selectedDragItem = el;
+  el.style.outline = '2px solid var(--accent-purple)';
+}
+
+function dropInZone(zone, isPro) {
+  if (!selectedDragItem) return;
+  
+  const targetId = isPro ? 'zoneProItems' : 'zoneNonproItems';
+  const clone = selectedDragItem.cloneNode(true);
+  clone.classList.add('placed');
+  clone.setAttribute('data-placed-pro', isPro);
+  clone.onclick = function() {
+    // Click to return item
+    this.remove();
+    selectedDragItem = null;
+    const original = document.querySelector(`.drag-items .drag-item[data-index="${clone.getAttribute('data-index')}"]`);
+    if (original) { original.style.display = 'inline-flex'; original.style.outline = 'none'; }
+  };
+  
+  document.getElementById(targetId).appendChild(clone);
+  selectedDragItem.style.display = 'none';
+  selectedDragItem = null;
+}
+
+function validateDrag() {
+  const placed = document.querySelectorAll('.drag-zone .drag-item.placed');
+  const total = LEVELS[state.currentLevel].items.length;
+  
+  if (placed.length < total) {
+    showToast('Classez tous les comportements avant de valider !', 'info');
+    return;
+  }
+  
+  let correct = 0;
+  placed.forEach(item => {
+    const isPro = item.getAttribute('data-pro') === 'true';
+    const placedPro = item.getAttribute('data-placed-pro') === 'true';
+    if (isPro === placedPro) {
+      item.classList.add('placed-correct');
+      correct++;
+    } else {
+      item.classList.add('placed-wrong');
+    }
+  });
+  
+  const wrong = total - correct;
+  const livesLost = Math.min(Math.floor(wrong / 2), state.lives);
+  
+  state.score += correct * 10;
+  state.totalCorrect += correct;
+  state.totalQuestions += total;
+  
+  if (wrong > 0) {
+    state.lives -= livesLost;
+    showToast(`${correct}/${total} corrects — ${livesLost} vie(s) perdue(s)`, wrong > total/2 ? 'error' : 'info');
+  } else {
+    showToast(`Parfait ! ${total}/${total} — +${correct * 10} points !`, 'success');
+    state.bonuses.push('🎯 Tri parfait');
+  }
+  
+  updateHUD();
+  
+  document.getElementById('validateDragBtn').style.display = 'none';
+  
+  const fb = document.getElementById('dragFeedback');
+  fb.className = `feedback-box ${wrong === 0 ? 'correct-fb' : 'wrong-fb'} show`;
+  fb.innerHTML = `
+    <div class="feedback-title">${wrong === 0 ? '🎉 Classement parfait !' : `${correct}/${total} — Des erreurs à retenir`}</div>
+    <div>Les comportements en <span style="color:var(--danger)">rouge</span> étaient mal classés. En entreprise, même les petits gestes comptent : un soupir, un téléphone visible ou manger en visio peuvent nuire à votre image.</div>
+    <button class="btn-next" onclick="afterDrag()">Continuer →</button>
+  `;
+  
+  if (state.lives <= 0) setTimeout(gameOver, 1500);
+}
+
+function afterDrag() {
+  if (state.lives <= 0) return gameOver();
+  state.currentLevel++;
+  if (state.currentLevel >= LEVELS.length) {
+    showResults();
+  } else {
+    showLevelIntro();
+  }
+}
+
+// ==================== GAME OVER ====================
+function gameOver() {
+  document.getElementById('goScoreText').textContent = `Score atteint : ${state.score} points`;
+  document.getElementById('goLevelText').textContent = `Arrêt au niveau ${state.currentLevel + 1}/5`;
+  showScreen('gameOverScreen');
+}
+
+// ==================== RESULTS ====================
+function showResults() {
+  const maxScore = (LEVELS.reduce((sum, l) => sum + (l.type === 'drag' ? l.items.length * 10 : l.questions.length * 20), 0));
+  const pct = Math.round((state.score / maxScore) * 100);
+  
+  let title, icon, subtitle;
+  if (pct >= 90) { title = "🏆 PRO Certifié·e !"; icon = "🏆"; subtitle = "Excellence absolue — vous maîtrisez la posture professionnelle."; state.bonuses.push("🌟 Master Posture"); }
+  else if (pct >= 70) { title = "✨ Très Bon Niveau !"; icon = "✨"; subtitle = "Vous connaissez les codes — encore quelques réflexes à affiner."; state.bonuses.push("💼 Pro en devenir"); }
+  else if (pct >= 50) { title = "📈 En Progression"; icon = "📈"; subtitle = "Les bases sont là, mais attention aux pièges du quotidien !"; }
+  else { title = "📚 À Travailler"; icon = "📚"; subtitle = "La posture pro, ça s'apprend ! Refaites le jeu pour vous améliorer."; }
+  
+  const area = document.getElementById('resultsArea');
+  area.innerHTML = `
+    <div class="results-icon">${icon}</div>
+    <h2>${title}</h2>
+    <div class="results-subtitle">${subtitle}</div>
+    <div class="score-circle" style="--score-pct: ${pct}%">
+      <div class="score-circle-inner">
+        <div class="score-circle-value">${state.score}</div>
+        <div class="score-circle-label">/ ${maxScore} pts</div>
+      </div>
+    </div>
+    <div class="results-stats">
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--success)">${state.totalCorrect}</div>
+        <div class="stat-label">Bonnes réponses</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--danger)">${state.totalQuestions - state.totalCorrect}</div>
+        <div class="stat-label">Erreurs</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--accent-gold)">${3 - state.lives}</div>
+        <div class="stat-label">Vies perdues</div>
+      </div>
+    </div>
+    ${state.bonuses.length > 0 ? `
+      <div class="badge-row">
+        ${state.bonuses.map(b => `<div class="badge">${b}</div>`).join('')}
+      </div>
+    ` : ''}
+    <div class="tips-box">
+      <h3>💡 Les 5 Règles d'Or de la Posture Pro</h3>
+      <div class="tip-item">
+        <span>1.</span>
+        <span><strong>Adaptez-vous au contexte</strong> — Le dress code, la posture et le ton varient selon l'entreprise et la situation.</span>
+      </div>
+      <div class="tip-item">
+        <span>2.</span>
+        <span><strong>Les détails comptent</strong> — Ongles, col, chaussures, odeur… tout est observé, surtout les premières fois.</span>
+      </div>
+      <div class="tip-item">
+        <span>3.</span>
+        <span><strong>Le corps parle avant la bouche</strong> — Posture ouverte, regard direct, poignée de main ferme = confiance.</span>
+      </div>
+      <div class="tip-item">
+        <span>4.</span>
+        <span><strong>La voix est un outil</strong> — Débit posé, articulation claire, ton varié = crédibilité et charisme.</span>
+      </div>
+      <div class="tip-item">
+        <span>5.</span>
+        <span><strong>Le savoir-être fait la différence</strong> — Ponctualité, écoute active, courtoisie… les soft skills sont vos meilleurs atouts.</span>
+      </div>
+    </div>
+    <button class="btn-restart" onclick="resetGame()">Rejouer 🔄</button>
+  `;
+  
+  showScreen('resultsScreen');
+}
+</script>
+</body>
+</html>
